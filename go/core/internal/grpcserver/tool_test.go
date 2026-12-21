@@ -168,13 +168,19 @@ func TestToolServiceGeneratedClient(t *testing.T) {
 
 	ref := &apiv1.ResourceReference{Namespace: "default", Name: "shared"}
 	remoteResource := toolGRPCResource(t, &v1alpha3.RemoteMCPServer{
-		Spec: v1alpha3.RemoteMCPServerSpec{URL: "https://remote.example/mcp"},
+		Spec: v1alpha3.RemoteMCPServerSpec{
+			URL: "https://remote.example/mcp",
+			HeadersFrom: []v1alpha3.ValueRef{{
+				Name: "X-Mode", ValueFrom: &v1alpha3.ValueSource{Type: v1alpha3.ConfigMapValueSource, Name: "shared-settings", Key: "mode"},
+			}},
+		},
 	}, v1alpha3.GroupVersion.String(), string(toolservice.ServerTypeRemoteMCPServer))
 	createdRemote, err := toolClient.CreateToolServer(ctx, &apiv1.CreateToolServerRequest{
-		Type:     string(toolservice.ServerTypeRemoteMCPServer),
-		Ref:      ref,
-		Resource: remoteResource,
-		Secrets:  []*apiv1.SecretMaterial{{Name: "shared-token", Key: "token", Value: "super-secret"}},
+		Type:             string(toolservice.ServerTypeRemoteMCPServer),
+		Ref:              ref,
+		Resource:         remoteResource,
+		Secrets:          []*apiv1.SecretMaterial{{Name: "shared-token", Key: "token", Value: "super-secret"}},
+		ConfigMapEntries: []*apiv1.ConfigMapEntry{{Name: "shared-settings", Key: "mode", Value: "readonly"}},
 	})
 	if err != nil {
 		t.Fatalf("CreateToolServer(RemoteMCPServer) error = %v", err)
@@ -199,6 +205,13 @@ func TestToolServiceGeneratedClient(t *testing.T) {
 	}
 	if string(secret.Data["token"]) != "super-secret" {
 		t.Fatalf("companion Secret token = %q", secret.Data["token"])
+	}
+	configMap := &corev1.ConfigMap{}
+	if err := kubeClient.Get(ctx, client.ObjectKey{Namespace: "default", Name: "shared-settings"}, configMap); err != nil {
+		t.Fatalf("get companion ConfigMap: %v", err)
+	}
+	if configMap.Data["mode"] != "readonly" || !metav1.IsControlledBy(configMap, decodedRemote) {
+		t.Fatalf("companion ConfigMap data = %v, owners = %v", configMap.Data, configMap.OwnerReferences)
 	}
 	if authorizer.lastVerb() != pkgAuth.VerbCreate {
 		t.Fatalf("CreateToolServer() authorization verb = %q, want create", authorizer.lastVerb())

@@ -59,9 +59,10 @@ type ToolServer struct {
 }
 
 type CreateToolServerRequest struct {
-	Type            ServerType
-	RemoteMCPServer *v1alpha3.RemoteMCPServer
-	Secrets         []secretmaterial.Material
+	Type             ServerType
+	RemoteMCPServer  *v1alpha3.RemoteMCPServer
+	Secrets          []secretmaterial.Material
+	ConfigMapEntries []ConfigMapEntry
 }
 
 type MCPServerRef struct {
@@ -216,15 +217,24 @@ func (s *Service) CreateToolServer(ctx context.Context, request CreateToolServer
 		return nil, err
 	}
 
+	configMaps, err := referencedConfigMaps(request.RemoteMCPServer.Spec.HeadersFrom, request.ConfigMapEntries)
+	if err != nil {
+		return nil, err
+	}
+
 	if err := s.kubeClient.Create(ctx, owner); err != nil {
 		if apierrors.IsAlreadyExists(err) {
 			return nil, serviceerrors.NewAlreadyExists(string(request.Type)+" already exists", err)
 		}
 		return nil, serviceerrors.NewInternal("Failed to create "+string(request.Type)+" in Kubernetes", err)
 	}
-	if err := secretmaterial.CreateCompanionSecrets(ctx, s.kubeClient, owner, gvk, request.Secrets); err != nil {
+	err = s.createCompanionConfigMaps(ctx, request.RemoteMCPServer, configMaps)
+	if err == nil {
+		err = secretmaterial.CreateCompanionSecrets(ctx, s.kubeClient, owner, gvk, request.Secrets)
+	}
+	if err != nil {
 		if rollbackErr := secretmaterial.RollbackOwnerOnCreateFailure(ctx, s.kubeClient, owner); rollbackErr != nil {
-			logging.FromContext(ctx).ErrorContext(ctx, "failed to roll back tool server after companion secret failure", "error", rollbackErr)
+			logging.FromContext(ctx).ErrorContext(ctx, "failed to roll back tool server after companion resource failure", "error", rollbackErr)
 		}
 		return nil, err
 	}

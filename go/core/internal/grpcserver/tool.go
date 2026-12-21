@@ -192,6 +192,11 @@ func (s *toolServer) createToolServerRequest(request *apiv1.CreateToolServerRequ
 		Type:    toolservice.ServerType(request.GetType()),
 		Secrets: secretMaterials(request.GetSecrets()),
 	}
+	for _, entry := range request.GetConfigMapEntries() {
+		result.ConfigMapEntries = append(result.ConfigMapEntries, toolservice.ConfigMapEntry{
+			Name: entry.GetName(), Key: entry.GetKey(), Value: entry.GetValue(),
+		})
+	}
 	switch result.Type {
 	case toolservice.ServerTypeRemoteMCPServer:
 		server := &v1alpha3.RemoteMCPServer{}

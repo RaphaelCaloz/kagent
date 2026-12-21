@@ -41,11 +41,19 @@ export interface ToolServerResponse {
   discoveredTools: DiscoveredTool[];
 }
 
+export interface ConfigMapEntry {
+  name: string;
+  key: string;
+  value: string;
+}
+
 export interface ToolServerCreateRequest {
   type: "RemoteMCPServer";
   remoteMCPServer: RemoteMCPServer;
   /** Secrets materialised alongside the server so K8s GC cleans them up on delete. */
   secrets?: SecretMaterial[];
+  /** Entries saved in ConfigMaps owned by the new server. */
+  configMapEntries?: ConfigMapEntry[];
 }
 
 /**

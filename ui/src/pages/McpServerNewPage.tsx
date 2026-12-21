@@ -29,6 +29,7 @@ import { toastSaved } from "@/components/form/saveToast";
 import { UnsavedChangesModal } from "@/components/form/UnsavedChangesModal";
 import { useSubmitValidation } from "@/components/form/useSubmitValidation";
 import { useUnsavedChangesGuard } from "@/components/form/useUnsavedChangesGuard";
+import { McpHeaderEditor } from "@/components/mcp/McpHeaderEditor";
 import {
   type McpServerFormValues,
   emptyMcpServerForm,
@@ -39,7 +40,7 @@ import {
   validateMcpServerForm,
 } from "@/components/mcp/mcpServerRequest";
 import { paths } from "@/router/routes";
-import { apiClient, useInvalidateMcpServers } from "@/api";
+import { apiClient, isApiError, useInvalidateMcpServers } from "@/api";
 
 const { Text } = Typography;
 
@@ -53,7 +54,8 @@ export function McpServerNewPage() {
   // Once the user names the server themselves, the suggestion stops overwriting
   // it — a name that keeps changing under the cursor is worse than no help.
   const [nameTouched, setNameTouched] = useState(Boolean(from));
-  const [baseline] = useState(() => JSON.stringify(values));
+  const { headers, ...settings } = values;
+  const [baseline] = useState(() => JSON.stringify(settings));
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState<unknown>();
   const navigate = useNavigate();
@@ -110,7 +112,7 @@ export function McpServerNewPage() {
 
   const validation = useSubmitValidation(useMemo(() => validateMcpServerForm(values), [values]));
 
-  const isDirty = JSON.stringify(values) !== baseline;
+  const isDirty = headers.rows.length > 0 || JSON.stringify(settings) !== baseline;
   const { blocker, release } = useUnsavedChangesGuard(isDirty);
 
   const submit = async () => {
@@ -127,7 +129,7 @@ export function McpServerNewPage() {
       release();
       await navigate(paths.mcpServers);
     } catch (error) {
-      setFailure(error);
+      setFailure(headers.secrets.length > 0 ? secretCreateFailure(error) : error);
     } finally {
       setSaving(false);
     }
@@ -248,21 +250,12 @@ export function McpServerNewPage() {
             </Space>
           </Form.Item>
 
-          <FormField
-            label="Headers sent to the server"
-            required={false}
-            {...validation.field("headersJson")}
-            help="A JSON object. Leave empty to send none."
-          >
-            <Input.TextArea
-              data-testid="mcp-headers"
-              placeholder='{"Header-Key": "value"}'
-              value={values.headersJson}
-              onChange={(event) => set("headersJson", event.target.value)}
-              autoSize={{ minRows: 2, maxRows: 8 }}
-              css={{ fontFamily: theme.font.mono }}
-            />
-          </FormField>
+          <McpHeaderEditor
+            headers={headers}
+            namespace={values.namespace}
+            onChange={(next) => set("headers", next)}
+            field={validation.field}
+          />
 
           <FormField label="Connection timeout" required={false} help="Time allowed to connect.">
             <DurationInput
@@ -319,4 +312,18 @@ export function McpServerNewPage() {
     </PageFrame>
     </>
   );
+}
+
+/** Kubernetes errors can include rejected payloads. Use fixed text for writes with Secret material. */
+function secretCreateFailure(error: unknown): unknown {
+  if (isApiError(error)) {
+    if (error.isUnreachable || error.status === 409) return error;
+    if (/^ConfigMap "\S+" already exists in namespace /.test(error.message)) {
+      return new Error("A ConfigMap with that name already exists. Choose another name or select Existing ConfigMap.");
+    }
+    if (/^companion secret \S+ (?:is not managed by|must be type)/.test(error.message)) {
+      return new Error("A Secret with that name already exists. Choose a different name or switch to Existing secret to use a key it already contains.");
+    }
+  }
+  return new Error("Check the server settings and the new Secret names and keys, then try again.");
 }

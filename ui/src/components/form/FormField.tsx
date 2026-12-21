@@ -38,6 +38,8 @@ type FormFieldProps = Omit<FormItemProps, "label" | "required" | "requiredMark">
   required: boolean;
   /** Message shown under the control and marks it invalid. */
   error?: string;
+  /** Keep room for a validation message before it appears. */
+  reserveErrorSpace?: boolean;
   /** Called when the user leaves the field, or types a value into it when there is no `onType`; from `validation.field`. */
   onTouch?: () => void;
   /** Called on each keystroke with the value (a picker's search box does not count); from `validation.field`. */
@@ -70,6 +72,7 @@ export function FormField({
   label,
   required,
   error,
+  reserveErrorSpace = true,
   validateStatus,
   help,
   extra,
@@ -82,7 +85,7 @@ export function FormField({
   const autoId = useId();
   // `help` and `extra` are both supporting text: it sits between label and control, and the error below.
   const hasHint = help !== undefined || extra !== undefined;
-  const reserve = error !== undefined || onTouch !== undefined || onType !== undefined;
+  const reserve = reserveErrorSpace && (error !== undefined || onTouch !== undefined || onType !== undefined);
 
   // A lone control gets the label's id and points at its hint and error. Fragments, plain wrapper
   // elements and children whose id differs from the caller's htmlFor are left as they are.
@@ -138,7 +141,7 @@ export function FormField({
       validateStatus={error ? "error" : validateStatus}
       // A validated field keeps a line for its message, so the form does not move when one shows.
       css={reserve ? { ".ant-form-item-explain": { minHeight: `calc(22px + ${theme.space(2)})`, paddingBottom: theme.space(2) } } : undefined}
-      help={reserve ? <span id={errorId}>{error}</span> : undefined}
+      help={reserve || error !== undefined ? <span id={errorId}>{error}</span> : undefined}
     >
       {(onTouch || onType) && typeof body !== "function" ? (
         <div

@@ -19,15 +19,71 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
+	corev1 "k8s.io/api/core/v1"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/wait"
+	ctrlclient "sigs.k8s.io/controller-runtime/pkg/client"
 
 	apiv1 "github.com/kagent-dev/kagent/go/api/gen/kagent/api/v1"
+	"github.com/kagent-dev/kagent/go/api/structuredobject"
+	"github.com/kagent-dev/kagent/go/api/v1alpha3"
 )
 
 const (
 	mcpProtocolVersion = "2026-07-28"
 	mcpTasksExtension  = "io.modelcontextprotocol/tasks"
 )
+
+func TestMCPServerCreatesOwnedConfigMap(t *testing.T) {
+	t.Parallel()
+	// Given a RemoteMCPServer request with two keys for a new ConfigMap, when
+	// the server is created, assert that its header references and data are saved.
+	conn := newControllerConn(t, interactionTarget(t))
+	kube := interactionKubeClient(t)
+	ctx := metadata.AppendToOutgoingContext(t.Context(), "x-user-id", "e2e")
+	name := "mcp-configmap-" + uuid.NewString()
+	server := &v1alpha3.RemoteMCPServer{
+		ObjectMeta: metav1.ObjectMeta{Name: name, Namespace: "kagent"},
+		Spec: v1alpha3.RemoteMCPServerSpec{
+			URL: "http://127.0.0.1:1/mcp",
+			HeadersFrom: []v1alpha3.ValueRef{
+				{Name: "X-Toolsets", ValueFrom: &v1alpha3.ValueSource{Type: v1alpha3.ConfigMapValueSource, Name: name, Key: "toolsets"}},
+				{Name: "X-Mode", ValueFrom: &v1alpha3.ValueSource{Type: v1alpha3.ConfigMapValueSource, Name: name, Key: "mode"}},
+			},
+		},
+	}
+	resource, err := structuredobject.FromGo(server, v1alpha3.GroupVersion.String(), "RemoteMCPServer", 64<<10)
+	require.NoError(t, err)
+
+	t.Cleanup(func() {
+		require.NoError(t, ctrlclient.IgnoreNotFound(kube.Delete(context.Background(), server)))
+	})
+	_, err = apiv1.NewToolServiceClient(conn).CreateToolServer(ctx, &apiv1.CreateToolServerRequest{
+		Type:     "RemoteMCPServer",
+		Ref:      &apiv1.ResourceReference{Namespace: server.Namespace, Name: server.Name},
+		Resource: resource,
+		ConfigMapEntries: []*apiv1.ConfigMapEntry{
+			{Name: name, Key: "toolsets", Value: "pull_requests"},
+			{Name: name, Key: "mode", Value: "readonly"},
+		},
+	})
+	require.NoError(t, err)
+	ref := ctrlclient.ObjectKeyFromObject(server)
+	saved := &v1alpha3.RemoteMCPServer{}
+	require.NoError(t, kube.Get(ctx, ref, saved))
+	require.Equal(t, server.Spec.HeadersFrom, saved.Spec.HeadersFrom)
+
+	configMap := &corev1.ConfigMap{}
+	require.NoError(t, kube.Get(ctx, ref, configMap))
+	require.Equal(t, map[string]string{"toolsets": "pull_requests", "mode": "readonly"}, configMap.Data)
+	require.True(t, metav1.IsControlledBy(configMap, saved))
+
+	require.NoError(t, kube.Delete(ctx, saved))
+	require.Eventually(t, func() bool {
+		return apierrors.IsNotFound(kube.Get(ctx, ref, &corev1.ConfigMap{}))
+	}, 30*time.Second, 250*time.Millisecond, "Kubernetes should remove the companion ConfigMap when its server is deleted")
+}
 
 func TestMCPSessionInteraction(t *testing.T) {
 	t.Parallel()

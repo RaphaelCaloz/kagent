@@ -77,6 +77,92 @@ describe("validateMcpServerForm — namespace", () => {
   });
 });
 
+describe("HTTP headers", () => {
+  it("keeps literal values and existing references in headersFrom", () => {
+    const values = urlForm({ headers: { secrets: [], rows: [
+      { id: 1, name: " X-Readonly ", source: { type: "Literal", value: "true" } },
+      { id: 2, name: "Authorization", source: { type: "Secret", name: "auth", key: "token" } },
+      { id: 3, name: "X-Tools", source: { type: "ConfigMap", name: "settings", key: " tools " } },
+    ] } });
+
+    expect(validateMcpServerForm(values)).toEqual([]);
+    const request = toCreateRequest(values);
+    expect(request.remoteMCPServer.spec.headersFrom).toEqual([
+      { name: "X-Readonly", value: "true" },
+      { name: "Authorization", valueFrom: { type: "Secret", name: "auth", key: "token" } },
+      { name: "X-Tools", valueFrom: { type: "ConfigMap", name: "settings", key: "tools" } },
+    ]);
+    expect(request.secrets).toBeUndefined();
+  });
+
+  it("creates only referenced draft keys and sends each one once even when two headers share it", () => {
+    const source = { type: "NewSecret", secretId: 3, keyId: 4 } as const;
+    const values = urlForm({ headers: {
+      rows: [{ id: 1, name: "Authorization", source }, { id: 2, name: "X-Token", source }],
+      secrets: [{ id: 3, name: "auth", keys: [
+        { id: 4, key: "token", value: " Bearer example " },
+        { id: 5, key: "unused", value: "unused example" },
+      ] }],
+    } });
+
+    expect(validateMcpServerForm(values)).toEqual([]);
+    const request = toCreateRequest(values);
+    expect(request.remoteMCPServer.spec.headersFrom).toHaveLength(2);
+    expect(request.secrets).toEqual([{ name: "auth", key: "token", value: " Bearer example " }]);
+  });
+
+  it("requires values for new ConfigMap entries and submits them separately from references", () => {
+    const values = urlForm({ headers: { secrets: [], rows: [
+      { id: 1, name: "X-Toolsets", source: { type: "NewConfigMap", name: " mcp-settings ", key: "toolsets", value: "pull_requests" } },
+      { id: 2, name: "X-Mode", source: { type: "NewConfigMap", name: "mcp-settings", key: "mode", value: "" } },
+    ] } });
+
+    expect(validateMcpServerForm(values)).toEqual([
+      { field: "header-2-value", message: "Enter the value to store in the ConfigMap." },
+    ]);
+    values.headers.rows[1].source = { type: "NewConfigMap", name: "mcp-settings", key: "toolsets", value: "teams" };
+    expect(validateMcpServerForm(values)).toEqual([
+      { field: "header-2-key", message: "This key is already defined for this ConfigMap." },
+    ]);
+    values.headers.rows[1].source = { type: "NewConfigMap", name: "mcp-settings", key: "mode", value: "readonly" };
+    expect(validateMcpServerForm(values)).toEqual([]);
+    const request = toCreateRequest(values);
+    expect(request.configMapEntries).toEqual([
+      { name: "mcp-settings", key: "toolsets", value: "pull_requests" },
+      { name: "mcp-settings", key: "mode", value: "readonly" },
+    ]);
+    expect(request.remoteMCPServer.spec.headersFrom).toEqual([
+      { name: "X-Toolsets", valueFrom: { type: "ConfigMap", name: "mcp-settings", key: "toolsets" } },
+      { name: "X-Mode", valueFrom: { type: "ConfigMap", name: "mcp-settings", key: "mode" } },
+    ]);
+  });
+
+  it("rejects a missing key in a ConfigMap being created in the same request", () => {
+    const values = urlForm({ headers: { secrets: [], rows: [
+      { id: 1, name: "X-Mode", source: { type: "NewConfigMap", name: "settings", key: "mode", value: "readonly" } },
+      { id: 2, name: "X-Tools", source: { type: "ConfigMap", name: "settings", key: "toolsets" } },
+    ] } });
+    expect(validateMcpServerForm(values)).toEqual([
+      { field: "header-2-key", message: "This key is missing from the ConfigMap being created in this form." },
+    ]);
+  });
+
+  it("reports duplicate names, Secret-only restrictions and invalid reference keys on their rows", () => {
+    const values = urlForm({ headers: { secrets: [], rows: [
+      { id: 1, name: "X-Tools", source: { type: "Literal", value: "tools" } },
+      { id: 2, name: "x-tools", source: { type: "ConfigMap", name: "", key: "bad key" } },
+      { id: 3, name: "Cookie", source: { type: "Secret", name: "auth", key: "token" } },
+    ] } });
+
+    expect(validateMcpServerForm(values)).toEqual([
+      { field: "header-2-name", message: "This header name is already in use." },
+      { field: "header-2-resource", message: "Enter the ConfigMap name." },
+      { field: "header-2-key", message: "Enter a valid key using letters, numbers, hyphens, underscores or dots." },
+      { field: "header-3-name", message: "This header cannot use a Secret." },
+    ]);
+  });
+});
+
 describe("suggestName", () => {
   it("derives a name from the host", () => {
     expect(suggestName(urlForm({ name: "", url: "mcp.example.com/sse" }))).toBe(

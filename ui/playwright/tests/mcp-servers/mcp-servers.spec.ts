@@ -13,6 +13,7 @@ import {
   confirmDelete,
   dialog,
   expectRequired,
+  optionNamed,
   pressUntil,
   selectOption,
 } from "../../helpers/resource";
@@ -304,7 +305,7 @@ test("mcp servers: a server is registered, read and deregistered", async ({
     // The namespace is a dropdown that always holds a value, and is required.
     await expectRequired(page, {
       marked: ["Name", "Namespace", "Server URL"],
-      unmarked: ["Headers sent to the server", "Connection timeout"],
+      unmarked: ["HTTP headers", "Connection timeout"],
     });
     await expect(page.getByTestId("mcp-namespace")).toHaveClass(/ant-select/);
     await expect(page.getByTestId("form-back-link")).toContainText("MCP servers");
@@ -334,6 +335,85 @@ test("mcp servers: a server is registered, read and deregistered", async ({
     await pressUntil(page.getByRole("button", { name: "Keep editing" }), async () => {
       await expect(page.getByTestId("mcp-discard-body")).toBeHidden();
     });
+
+    const addHeader = async (index: number, name: string) => {
+      await page.getByRole("button", { name: "Add header" }).click();
+      const row = page.getByRole("group", { name: `HTTP header ${index}`, exact: true });
+      await row.getByLabel(/^Header name/).fill(name);
+      return row;
+    };
+
+    const literal = await addHeader(1, "X-Readonly");
+    await literal.getByLabel(/^Header value/).fill("true");
+
+    const config = await addHeader(2, "X-Toolsets");
+    await config.getByRole("combobox", { name: /^Value source/ }).click();
+    await optionNamed(page, "Existing ConfigMap").filter({ visible: true }).click();
+    await config.getByLabel(/^ConfigMap name/).fill("browser-settings");
+    await config.getByLabel(/^Key in ConfigMap/).fill("toolsets");
+
+    const authorization = await addHeader(3, "Authorization");
+    const example = (label: RegExp) => authorization.locator("label").filter({ hasText: label })
+      .getByRole("button", { name: "Show example Secret YAML" });
+    const yaml = page.getByText("apiVersion: v1", { exact: false }).filter({ visible: true });
+
+    await authorization.getByRole("combobox", { name: /^Value source/ }).click();
+    await optionNamed(page, "Existing secret").filter({ visible: true }).click();
+    await expect(authorization.getByLabel(/^Existing secret/)).toHaveAttribute("placeholder", "mcp-headers");
+    await expect(authorization.getByLabel(/^Key in secret/)).toHaveAttribute("placeholder", "authorization");
+    await expect(example(/^Key in secret/)).toBeVisible();
+    const existingSecretExample = example(/^Existing secret/);
+    await existingSecretExample.click();
+    await expect(yaml).toContainText("kind: Secret");
+    await expect(yaml).toContainText("name: mcp-headers # Secret name");
+    await expect(yaml).toContainText('namespace: "kagent"');
+    await expect(yaml).toContainText('authorization: "Bearer example-token"');
+    await expect(yaml.locator("strong")).toHaveText(["mcp-headers"]);
+    await existingSecretExample.click();
+    await expect(yaml).toHaveCount(0);
+    const keyExample = example(/^Key in secret/);
+    await keyExample.click();
+    await expect(yaml).toContainText('authorization: "Bearer example-token" # Secret key');
+    await expect(yaml.locator("strong")).toHaveText(["authorization"]);
+    await keyExample.click();
+    await expect(yaml).toHaveCount(0);
+
+    await authorization.getByRole("combobox", { name: /^Value source/ }).click();
+    await optionNamed(page, "Create secret").filter({ visible: true }).click();
+    await expect(authorization.getByLabel(/^Secret name/)).toHaveAttribute("placeholder", "mcp-headers");
+    await expect(authorization.getByLabel(/^Key in secret/)).toHaveAttribute("placeholder", "authorization");
+    await expect(authorization.getByLabel(/^Value(?! source)/)).toHaveAttribute("placeholder", "Bearer example-token");
+    await expect(example(/^Key in secret/)).toBeVisible();
+    const valueExample = example(/^Value(?! source)/);
+    await valueExample.press("Enter");
+    await expect(yaml).toContainText('authorization: "Bearer example-token" # Header value');
+    await expect(yaml.locator("strong")).toHaveText(['"Bearer example-token"']);
+    await valueExample.press("Space");
+    await expect(yaml).toHaveCount(0);
+    await authorization.getByLabel(/^Secret name/).fill("browser-auth");
+    await authorization.getByLabel(/^Key in secret/).fill("authorization");
+    await expect(authorization.getByLabel(/^Value(?! source)/)).toHaveAttribute("type", "password");
+    await authorization.getByLabel(/^Value(?! source)/).fill("Bearer example");
+
+    const secondary = await addHeader(4, "X-Secondary-Key");
+    await secondary.getByRole("combobox", { name: /^Value source/ }).click();
+    await optionNamed(page, "Create secret").filter({ visible: true }).click();
+    await secondary.getByLabel(/^Secret name/).fill("browser-auth");
+    await secondary.getByRole("button", { name: "Use Secret from this form" }).click();
+    await secondary.getByRole("combobox", { name: /^Draft key/ }).click();
+    await optionNamed(page, "Add a key").filter({ visible: true }).click();
+    await secondary.getByLabel(/^Key in secret/).fill("secondary");
+    await secondary.getByLabel(/^Value(?! source)/).fill("example-secondary");
+    await expect(authorization.getByLabel(/^Key in secret/)).toHaveValue("authorization");
+
+    const newConfig = await addHeader(5, "X-Mode");
+    await newConfig.getByRole("combobox", { name: /^Value source/ }).click();
+    await optionNamed(page, "Create ConfigMap").filter({ visible: true }).click();
+    await newConfig.getByLabel(/^ConfigMap name/).fill("browser-owned-settings");
+    await newConfig.getByLabel(/^Key in ConfigMap/).fill("mode");
+    await expect(newConfig.getByText(/Created with this server in/)).toContainText("kagent");
+    await expect(page.getByTestId("mcp-submit")).toHaveAttribute("aria-disabled", "true");
+    await newConfig.getByLabel(/^Value to store/).fill("readonly");
 
     await page.getByTestId("mcp-submit").click();
     await page.waitForURL(/\/mcp-servers(\?|$)/, { timeout: 30_000 });

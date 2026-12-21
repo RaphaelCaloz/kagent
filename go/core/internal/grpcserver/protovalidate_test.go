@@ -86,6 +86,30 @@ func TestSessionRequestValidation(t *testing.T) {
 	}
 }
 
+func TestCreateToolServerConfigMapEntryValidation(t *testing.T) {
+	validator, err := protovalidate.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, scenario := range []struct {
+		name  string
+		entry *apiv1.ConfigMapEntry
+		valid bool
+	}{
+		{"Given ConfigMap entries, when a name, key and value are present, assert that validation succeeds", &apiv1.ConfigMapEntry{Name: "mcp.settings", Key: "tools.enabled", Value: "pull_requests"}, true},
+		{"Given ConfigMap entries, when the name is invalid, assert that validation fails", &apiv1.ConfigMapEntry{Name: ".invalid", Key: "tools", Value: "pull_requests"}, false},
+		{"Given ConfigMap entries, when the key starts with two dots, assert that validation fails", &apiv1.ConfigMapEntry{Name: "settings", Key: "..tools", Value: "pull_requests"}, false},
+		{"Given ConfigMap entries, when the value is omitted, assert that validation fails", &apiv1.ConfigMapEntry{Name: "settings", Key: "tools"}, false},
+	} {
+		t.Run(scenario.name, func(t *testing.T) {
+			err := validator.Validate(&apiv1.CreateToolServerRequest{ConfigMapEntries: []*apiv1.ConfigMapEntry{scenario.entry}})
+			if (err == nil) != scenario.valid {
+				t.Fatalf("Validate() error = %v, want valid = %t", err, scenario.valid)
+			}
+		})
+	}
+}
+
 func TestInvalidSessionAndCheckpointIDsNeverReachHandlers(t *testing.T) {
 	validator, err := protovalidate.New()
 	if err != nil {

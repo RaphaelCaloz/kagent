@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package kagent.api.v1;
 
+import "buf/validate/validate.proto";
 import "kagent/api/v1/common.proto";
 import "kagent/api/v1/models.proto";
 
@@ -45,11 +46,30 @@ message ListToolServersResponse {
   repeated ToolServer tool_servers = 1;
 }
 
+// ConfigMapEntry supplies one key in a ConfigMap owned by the new tool server.
+message ConfigMapEntry {
+  string name = 1 [(buf.validate.field).string = {
+    max_len: 253
+    pattern: "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"
+  }];
+  string key = 2 [(buf.validate.field).string = {
+    max_len: 253
+    pattern: "^[-._a-zA-Z0-9]+$"
+    not_in: "."
+  }, (buf.validate.field).cel = {
+    id: "config_map_entry.key"
+    message: "key must not start with two dots"
+    expression: "!this.startsWith('..')"
+  }];
+  string value = 3 [(buf.validate.field).string.min_len = 1];
+}
+
 message CreateToolServerRequest {
   string type = 1;
   ResourceReference ref = 2;
   StructuredObject resource = 3;
   repeated SecretMaterial secrets = 4;
+  repeated ConfigMapEntry config_map_entries = 5 [(buf.validate.field).repeated.max_items = 64];
 }
 
 message CreateToolServerResponse {

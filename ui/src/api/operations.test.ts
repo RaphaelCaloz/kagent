@@ -253,6 +253,7 @@ describe("tool servers and tools", () => {
 
     const created = await apiClient.mcpServers.create({
       type: "RemoteMCPServer",
+      configMapEntries: [{ name: "settings", key: "toolsets", value: "pull_requests" }],
       remoteMCPServer: {
         metadata: { name: "extra", namespace: "kagent" },
         spec: {
@@ -268,6 +269,7 @@ describe("tool servers and tools", () => {
       type: "RemoteMCPServer",
       ref: { namespace: "kagent", name: "extra" },
       resource: { kind: "RemoteMCPServer", apiVersion: KAGENT_API_VERSION },
+      configMapEntries: [{ name: "settings", key: "toolsets", value: "pull_requests" }],
     });
     expect(created.ref).toBe("kagent/extra");
     expect(created.groupKind).toBe("RemoteMCPServer.api.kagent.dev");

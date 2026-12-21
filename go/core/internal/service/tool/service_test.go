@@ -158,6 +158,57 @@ func TestServiceCreateToolServer(t *testing.T) {
 		assert.True(t, serviceerrors.IsCode(err, serviceerrors.CodeAlreadyExists), err)
 	})
 
+	t.Run("Given an existing ConfigMap, when creating a companion with the same name, assert that the existing data is preserved and the server is rolled back", func(t *testing.T) {
+		preexisting := &corev1.ConfigMap{
+			ObjectMeta: metav1.ObjectMeta{Name: "shared", Namespace: "default"},
+			Data:       map[string]string{"mode": "original"},
+		}
+		kubeClient := toolTestKube(t, preexisting)
+		service := NewService(kubeClient, &fakeDiscoveryStore{}, &recordingAuthorizer{}, "default", nil)
+		server := &v1alpha3.RemoteMCPServer{
+			ObjectMeta: metav1.ObjectMeta{Name: "local", UID: "local-uid"},
+			Spec: v1alpha3.RemoteMCPServerSpec{HeadersFrom: []v1alpha3.ValueRef{
+				{Name: "X-Mode", ValueFrom: &v1alpha3.ValueSource{Type: v1alpha3.ConfigMapValueSource, Name: "shared", Key: "mode"}},
+			}},
+		}
+
+		_, err := service.CreateToolServer(toolTestContext(), CreateToolServerRequest{
+			Type:             ServerTypeRemoteMCPServer,
+			RemoteMCPServer:  server,
+			ConfigMapEntries: []ConfigMapEntry{{Name: "shared", Key: "mode", Value: "new"}},
+		})
+		require.True(t, serviceerrors.IsCode(err, serviceerrors.CodeInvalidArgument), err)
+		assert.ErrorContains(t, err, "already exists")
+		getErr := kubeClient.Get(t.Context(), client.ObjectKey{Namespace: "default", Name: "local"}, &v1alpha3.RemoteMCPServer{})
+		assert.True(t, apierrors.IsNotFound(getErr), getErr)
+		persisted := &corev1.ConfigMap{}
+		require.NoError(t, kubeClient.Get(t.Context(), client.ObjectKeyFromObject(preexisting), persisted))
+		assert.Equal(t, preexisting.Data, persisted.Data)
+		assert.Empty(t, persisted.OwnerReferences)
+	})
+
+	t.Run("Given headers referencing a new ConfigMap, when one key is omitted, assert that nothing is created", func(t *testing.T) {
+		kubeClient := toolTestKube(t)
+		service := NewService(kubeClient, &fakeDiscoveryStore{}, &recordingAuthorizer{}, "default", nil)
+		server := &v1alpha3.RemoteMCPServer{
+			ObjectMeta: metav1.ObjectMeta{Name: "remote", Namespace: "default"},
+			Spec: v1alpha3.RemoteMCPServerSpec{HeadersFrom: []v1alpha3.ValueRef{
+				{Name: "X-Mode", ValueFrom: &v1alpha3.ValueSource{Type: v1alpha3.ConfigMapValueSource, Name: "settings", Key: "mode"}},
+				{Name: "X-Toolsets", ValueFrom: &v1alpha3.ValueSource{Type: v1alpha3.ConfigMapValueSource, Name: "settings", Key: "toolsets"}},
+			}},
+		}
+
+		_, err := service.CreateToolServer(toolTestContext(), CreateToolServerRequest{
+			Type:             ServerTypeRemoteMCPServer,
+			RemoteMCPServer:  server,
+			ConfigMapEntries: []ConfigMapEntry{{Name: "settings", Key: "mode", Value: "readonly"}},
+		})
+		require.True(t, serviceerrors.IsCode(err, serviceerrors.CodeInvalidArgument), err)
+		assert.ErrorContains(t, err, `without referenced key "toolsets"`)
+		assert.True(t, apierrors.IsNotFound(kubeClient.Get(t.Context(), client.ObjectKeyFromObject(server), &v1alpha3.RemoteMCPServer{})))
+		assert.True(t, apierrors.IsNotFound(kubeClient.Get(t.Context(), client.ObjectKey{Namespace: "default", Name: "settings"}, &corev1.ConfigMap{})))
+	})
+
 	t.Run("authorization precedes material validation", func(t *testing.T) {
 		kubeClient := toolTestKube(t)
 		authorizer := &recordingAuthorizer{err: errors.New("denied")}

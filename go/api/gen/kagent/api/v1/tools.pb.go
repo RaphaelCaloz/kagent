@@ -7,6 +7,7 @@
 package apiv1
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -337,19 +338,81 @@ func (x *ListToolServersResponse) GetToolServers() []*ToolServer {
 	return nil
 }
 
-type CreateToolServerRequest struct {
+// ConfigMapEntry supplies one key in a ConfigMap owned by the new tool server.
+type ConfigMapEntry struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Type          string                 `protobuf:"bytes,1,opt,name=type,proto3" json:"type,omitempty"`
-	Ref           *ResourceReference     `protobuf:"bytes,2,opt,name=ref,proto3" json:"ref,omitempty"`
-	Resource      *StructuredObject      `protobuf:"bytes,3,opt,name=resource,proto3" json:"resource,omitempty"`
-	Secrets       []*SecretMaterial      `protobuf:"bytes,4,rep,name=secrets,proto3" json:"secrets,omitempty"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Key           string                 `protobuf:"bytes,2,opt,name=key,proto3" json:"key,omitempty"`
+	Value         string                 `protobuf:"bytes,3,opt,name=value,proto3" json:"value,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
+func (x *ConfigMapEntry) Reset() {
+	*x = ConfigMapEntry{}
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfigMapEntry) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfigMapEntry) ProtoMessage() {}
+
+func (x *ConfigMapEntry) ProtoReflect() protoreflect.Message {
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfigMapEntry.ProtoReflect.Descriptor instead.
+func (*ConfigMapEntry) Descriptor() ([]byte, []int) {
+	return file_kagent_api_v1_tools_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *ConfigMapEntry) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ConfigMapEntry) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+func (x *ConfigMapEntry) GetValue() string {
+	if x != nil {
+		return x.Value
+	}
+	return ""
+}
+
+type CreateToolServerRequest struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Type             string                 `protobuf:"bytes,1,opt,name=type,proto3" json:"type,omitempty"`
+	Ref              *ResourceReference     `protobuf:"bytes,2,opt,name=ref,proto3" json:"ref,omitempty"`
+	Resource         *StructuredObject      `protobuf:"bytes,3,opt,name=resource,proto3" json:"resource,omitempty"`
+	Secrets          []*SecretMaterial      `protobuf:"bytes,4,rep,name=secrets,proto3" json:"secrets,omitempty"`
+	ConfigMapEntries []*ConfigMapEntry      `protobuf:"bytes,5,rep,name=config_map_entries,json=configMapEntries,proto3" json:"config_map_entries,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
 func (x *CreateToolServerRequest) Reset() {
 	*x = CreateToolServerRequest{}
-	mi := &file_kagent_api_v1_tools_proto_msgTypes[7]
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -361,7 +424,7 @@ func (x *CreateToolServerRequest) String() string {
 func (*CreateToolServerRequest) ProtoMessage() {}
 
 func (x *CreateToolServerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_kagent_api_v1_tools_proto_msgTypes[7]
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -374,7 +437,7 @@ func (x *CreateToolServerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateToolServerRequest.ProtoReflect.Descriptor instead.
 func (*CreateToolServerRequest) Descriptor() ([]byte, []int) {
-	return file_kagent_api_v1_tools_proto_rawDescGZIP(), []int{7}
+	return file_kagent_api_v1_tools_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *CreateToolServerRequest) GetType() string {
@@ -405,6 +468,13 @@ func (x *CreateToolServerRequest) GetSecrets() []*SecretMaterial {
 	return nil
 }
 
+func (x *CreateToolServerRequest) GetConfigMapEntries() []*ConfigMapEntry {
+	if x != nil {
+		return x.ConfigMapEntries
+	}
+	return nil
+}
+
 type CreateToolServerResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Resource      *StructuredObject      `protobuf:"bytes,1,opt,name=resource,proto3" json:"resource,omitempty"`
@@ -414,7 +484,7 @@ type CreateToolServerResponse struct {
 
 func (x *CreateToolServerResponse) Reset() {
 	*x = CreateToolServerResponse{}
-	mi := &file_kagent_api_v1_tools_proto_msgTypes[8]
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -426,7 +496,7 @@ func (x *CreateToolServerResponse) String() string {
 func (*CreateToolServerResponse) ProtoMessage() {}
 
 func (x *CreateToolServerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_kagent_api_v1_tools_proto_msgTypes[8]
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -439,7 +509,7 @@ func (x *CreateToolServerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateToolServerResponse.ProtoReflect.Descriptor instead.
 func (*CreateToolServerResponse) Descriptor() ([]byte, []int) {
-	return file_kagent_api_v1_tools_proto_rawDescGZIP(), []int{8}
+	return file_kagent_api_v1_tools_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *CreateToolServerResponse) GetResource() *StructuredObject {
@@ -458,7 +528,7 @@ type DeleteToolServerRequest struct {
 
 func (x *DeleteToolServerRequest) Reset() {
 	*x = DeleteToolServerRequest{}
-	mi := &file_kagent_api_v1_tools_proto_msgTypes[9]
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -470,7 +540,7 @@ func (x *DeleteToolServerRequest) String() string {
 func (*DeleteToolServerRequest) ProtoMessage() {}
 
 func (x *DeleteToolServerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_kagent_api_v1_tools_proto_msgTypes[9]
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -483,7 +553,7 @@ func (x *DeleteToolServerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteToolServerRequest.ProtoReflect.Descriptor instead.
 func (*DeleteToolServerRequest) Descriptor() ([]byte, []int) {
-	return file_kagent_api_v1_tools_proto_rawDescGZIP(), []int{9}
+	return file_kagent_api_v1_tools_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *DeleteToolServerRequest) GetRef() *ResourceReference {
@@ -501,7 +571,7 @@ type DeleteToolServerResponse struct {
 
 func (x *DeleteToolServerResponse) Reset() {
 	*x = DeleteToolServerResponse{}
-	mi := &file_kagent_api_v1_tools_proto_msgTypes[10]
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -513,7 +583,7 @@ func (x *DeleteToolServerResponse) String() string {
 func (*DeleteToolServerResponse) ProtoMessage() {}
 
 func (x *DeleteToolServerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_kagent_api_v1_tools_proto_msgTypes[10]
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -526,7 +596,7 @@ func (x *DeleteToolServerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteToolServerResponse.ProtoReflect.Descriptor instead.
 func (*DeleteToolServerResponse) Descriptor() ([]byte, []int) {
-	return file_kagent_api_v1_tools_proto_rawDescGZIP(), []int{10}
+	return file_kagent_api_v1_tools_proto_rawDescGZIP(), []int{11}
 }
 
 type ListToolServerTypesRequest struct {
@@ -537,7 +607,7 @@ type ListToolServerTypesRequest struct {
 
 func (x *ListToolServerTypesRequest) Reset() {
 	*x = ListToolServerTypesRequest{}
-	mi := &file_kagent_api_v1_tools_proto_msgTypes[11]
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -549,7 +619,7 @@ func (x *ListToolServerTypesRequest) String() string {
 func (*ListToolServerTypesRequest) ProtoMessage() {}
 
 func (x *ListToolServerTypesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_kagent_api_v1_tools_proto_msgTypes[11]
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -562,7 +632,7 @@ func (x *ListToolServerTypesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListToolServerTypesRequest.ProtoReflect.Descriptor instead.
 func (*ListToolServerTypesRequest) Descriptor() ([]byte, []int) {
-	return file_kagent_api_v1_tools_proto_rawDescGZIP(), []int{11}
+	return file_kagent_api_v1_tools_proto_rawDescGZIP(), []int{12}
 }
 
 type ListToolServerTypesResponse struct {
@@ -574,7 +644,7 @@ type ListToolServerTypesResponse struct {
 
 func (x *ListToolServerTypesResponse) Reset() {
 	*x = ListToolServerTypesResponse{}
-	mi := &file_kagent_api_v1_tools_proto_msgTypes[12]
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -586,7 +656,7 @@ func (x *ListToolServerTypesResponse) String() string {
 func (*ListToolServerTypesResponse) ProtoMessage() {}
 
 func (x *ListToolServerTypesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_kagent_api_v1_tools_proto_msgTypes[12]
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -599,7 +669,7 @@ func (x *ListToolServerTypesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListToolServerTypesResponse.ProtoReflect.Descriptor instead.
 func (*ListToolServerTypesResponse) Descriptor() ([]byte, []int) {
-	return file_kagent_api_v1_tools_proto_rawDescGZIP(), []int{12}
+	return file_kagent_api_v1_tools_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ListToolServerTypesResponse) GetTypes() []string {
@@ -619,7 +689,7 @@ type MCPServerReference struct {
 
 func (x *MCPServerReference) Reset() {
 	*x = MCPServerReference{}
-	mi := &file_kagent_api_v1_tools_proto_msgTypes[13]
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -631,7 +701,7 @@ func (x *MCPServerReference) String() string {
 func (*MCPServerReference) ProtoMessage() {}
 
 func (x *MCPServerReference) ProtoReflect() protoreflect.Message {
-	mi := &file_kagent_api_v1_tools_proto_msgTypes[13]
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -644,7 +714,7 @@ func (x *MCPServerReference) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MCPServerReference.ProtoReflect.Descriptor instead.
 func (*MCPServerReference) Descriptor() ([]byte, []int) {
-	return file_kagent_api_v1_tools_proto_rawDescGZIP(), []int{13}
+	return file_kagent_api_v1_tools_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *MCPServerReference) GetRef() *ResourceReference {
@@ -674,7 +744,7 @@ type MCPAppTool struct {
 
 func (x *MCPAppTool) Reset() {
 	*x = MCPAppTool{}
-	mi := &file_kagent_api_v1_tools_proto_msgTypes[14]
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -686,7 +756,7 @@ func (x *MCPAppTool) String() string {
 func (*MCPAppTool) ProtoMessage() {}
 
 func (x *MCPAppTool) ProtoReflect() protoreflect.Message {
-	mi := &file_kagent_api_v1_tools_proto_msgTypes[14]
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -699,7 +769,7 @@ func (x *MCPAppTool) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MCPAppTool.ProtoReflect.Descriptor instead.
 func (*MCPAppTool) Descriptor() ([]byte, []int) {
-	return file_kagent_api_v1_tools_proto_rawDescGZIP(), []int{14}
+	return file_kagent_api_v1_tools_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *MCPAppTool) GetName() string {
@@ -746,7 +816,7 @@ type ListMCPAppToolsRequest struct {
 
 func (x *ListMCPAppToolsRequest) Reset() {
 	*x = ListMCPAppToolsRequest{}
-	mi := &file_kagent_api_v1_tools_proto_msgTypes[15]
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -758,7 +828,7 @@ func (x *ListMCPAppToolsRequest) String() string {
 func (*ListMCPAppToolsRequest) ProtoMessage() {}
 
 func (x *ListMCPAppToolsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_kagent_api_v1_tools_proto_msgTypes[15]
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -771,7 +841,7 @@ func (x *ListMCPAppToolsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMCPAppToolsRequest.ProtoReflect.Descriptor instead.
 func (*ListMCPAppToolsRequest) Descriptor() ([]byte, []int) {
-	return file_kagent_api_v1_tools_proto_rawDescGZIP(), []int{15}
+	return file_kagent_api_v1_tools_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ListMCPAppToolsRequest) GetServer() *MCPServerReference {
@@ -790,7 +860,7 @@ type ListMCPAppToolsResponse struct {
 
 func (x *ListMCPAppToolsResponse) Reset() {
 	*x = ListMCPAppToolsResponse{}
-	mi := &file_kagent_api_v1_tools_proto_msgTypes[16]
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -802,7 +872,7 @@ func (x *ListMCPAppToolsResponse) String() string {
 func (*ListMCPAppToolsResponse) ProtoMessage() {}
 
 func (x *ListMCPAppToolsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_kagent_api_v1_tools_proto_msgTypes[16]
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -815,7 +885,7 @@ func (x *ListMCPAppToolsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMCPAppToolsResponse.ProtoReflect.Descriptor instead.
 func (*ListMCPAppToolsResponse) Descriptor() ([]byte, []int) {
-	return file_kagent_api_v1_tools_proto_rawDescGZIP(), []int{16}
+	return file_kagent_api_v1_tools_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ListMCPAppToolsResponse) GetTools() []*MCPAppTool {
@@ -836,7 +906,7 @@ type CallMCPAppToolRequest struct {
 
 func (x *CallMCPAppToolRequest) Reset() {
 	*x = CallMCPAppToolRequest{}
-	mi := &file_kagent_api_v1_tools_proto_msgTypes[17]
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -848,7 +918,7 @@ func (x *CallMCPAppToolRequest) String() string {
 func (*CallMCPAppToolRequest) ProtoMessage() {}
 
 func (x *CallMCPAppToolRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_kagent_api_v1_tools_proto_msgTypes[17]
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -861,7 +931,7 @@ func (x *CallMCPAppToolRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CallMCPAppToolRequest.ProtoReflect.Descriptor instead.
 func (*CallMCPAppToolRequest) Descriptor() ([]byte, []int) {
-	return file_kagent_api_v1_tools_proto_rawDescGZIP(), []int{17}
+	return file_kagent_api_v1_tools_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *CallMCPAppToolRequest) GetServer() *MCPServerReference {
@@ -894,7 +964,7 @@ type CallMCPAppToolResponse struct {
 
 func (x *CallMCPAppToolResponse) Reset() {
 	*x = CallMCPAppToolResponse{}
-	mi := &file_kagent_api_v1_tools_proto_msgTypes[18]
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -906,7 +976,7 @@ func (x *CallMCPAppToolResponse) String() string {
 func (*CallMCPAppToolResponse) ProtoMessage() {}
 
 func (x *CallMCPAppToolResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_kagent_api_v1_tools_proto_msgTypes[18]
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -919,7 +989,7 @@ func (x *CallMCPAppToolResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CallMCPAppToolResponse.ProtoReflect.Descriptor instead.
 func (*CallMCPAppToolResponse) Descriptor() ([]byte, []int) {
-	return file_kagent_api_v1_tools_proto_rawDescGZIP(), []int{18}
+	return file_kagent_api_v1_tools_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *CallMCPAppToolResponse) GetResult() *StructuredObject {
@@ -939,7 +1009,7 @@ type ReadMCPAppResourceRequest struct {
 
 func (x *ReadMCPAppResourceRequest) Reset() {
 	*x = ReadMCPAppResourceRequest{}
-	mi := &file_kagent_api_v1_tools_proto_msgTypes[19]
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -951,7 +1021,7 @@ func (x *ReadMCPAppResourceRequest) String() string {
 func (*ReadMCPAppResourceRequest) ProtoMessage() {}
 
 func (x *ReadMCPAppResourceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_kagent_api_v1_tools_proto_msgTypes[19]
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -964,7 +1034,7 @@ func (x *ReadMCPAppResourceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadMCPAppResourceRequest.ProtoReflect.Descriptor instead.
 func (*ReadMCPAppResourceRequest) Descriptor() ([]byte, []int) {
-	return file_kagent_api_v1_tools_proto_rawDescGZIP(), []int{19}
+	return file_kagent_api_v1_tools_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ReadMCPAppResourceRequest) GetServer() *MCPServerReference {
@@ -990,7 +1060,7 @@ type ReadMCPAppResourceResponse struct {
 
 func (x *ReadMCPAppResourceResponse) Reset() {
 	*x = ReadMCPAppResourceResponse{}
-	mi := &file_kagent_api_v1_tools_proto_msgTypes[20]
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1002,7 +1072,7 @@ func (x *ReadMCPAppResourceResponse) String() string {
 func (*ReadMCPAppResourceResponse) ProtoMessage() {}
 
 func (x *ReadMCPAppResourceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_kagent_api_v1_tools_proto_msgTypes[20]
+	mi := &file_kagent_api_v1_tools_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1015,7 +1085,7 @@ func (x *ReadMCPAppResourceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadMCPAppResourceResponse.ProtoReflect.Descriptor instead.
 func (*ReadMCPAppResourceResponse) Descriptor() ([]byte, []int) {
-	return file_kagent_api_v1_tools_proto_rawDescGZIP(), []int{20}
+	return file_kagent_api_v1_tools_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *ReadMCPAppResourceResponse) GetResult() *StructuredObject {
@@ -1029,7 +1099,7 @@ var File_kagent_api_v1_tools_proto protoreflect.FileDescriptor
 
 const file_kagent_api_v1_tools_proto_rawDesc = "" +
 	"\n" +
-	"\x19kagent/api/v1/tools.proto\x12\rkagent.api.v1\x1a\x1akagent/api/v1/common.proto\x1a\x1akagent/api/v1/models.proto\"\x12\n" +
+	"\x19kagent/api/v1/tools.proto\x12\rkagent.api.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1akagent/api/v1/common.proto\x1a\x1akagent/api/v1/models.proto\"\x12\n" +
 	"\x10ListToolsRequest\"C\n" +
 	"\x04Tool\x12;\n" +
 	"\bresource\x18\x01 \x01(\v2\x1f.kagent.api.v1.StructuredObjectR\bresource\">\n" +
@@ -1046,12 +1116,18 @@ const file_kagent_api_v1_tools_proto_rawDesc = "" +
 	"group_kind\x18\x02 \x01(\tR\tgroupKind\x12H\n" +
 	"\x10discovered_tools\x18\x03 \x03(\v2\x1d.kagent.api.v1.DiscoveredToolR\x0fdiscoveredTools\"W\n" +
 	"\x17ListToolServersResponse\x12<\n" +
-	"\ftool_servers\x18\x01 \x03(\v2\x19.kagent.api.v1.ToolServerR\vtoolServers\"\xd7\x01\n" +
+	"\ftool_servers\x18\x01 \x03(\v2\x19.kagent.api.v1.ToolServerR\vtoolServers\"\x96\x02\n" +
+	"\x0eConfigMapEntry\x12_\n" +
+	"\x04name\x18\x01 \x01(\tBK\xbaHHrF\x18\xfd\x012A^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$R\x04name\x12\x83\x01\n" +
+	"\x03key\x18\x02 \x01(\tBq\xbaHn\xba\x01P\n" +
+	"\x14config_map_entry.key\x12 key must not start with two dots\x1a\x16!this.startsWith('..')r\x19\x18\xfd\x012\x11^[-._a-zA-Z0-9]+$Z\x01.R\x03key\x12\x1d\n" +
+	"\x05value\x18\x03 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x05value\"\xae\x02\n" +
 	"\x17CreateToolServerRequest\x12\x12\n" +
 	"\x04type\x18\x01 \x01(\tR\x04type\x122\n" +
 	"\x03ref\x18\x02 \x01(\v2 .kagent.api.v1.ResourceReferenceR\x03ref\x12;\n" +
 	"\bresource\x18\x03 \x01(\v2\x1f.kagent.api.v1.StructuredObjectR\bresource\x127\n" +
-	"\asecrets\x18\x04 \x03(\v2\x1d.kagent.api.v1.SecretMaterialR\asecrets\"W\n" +
+	"\asecrets\x18\x04 \x03(\v2\x1d.kagent.api.v1.SecretMaterialR\asecrets\x12U\n" +
+	"\x12config_map_entries\x18\x05 \x03(\v2\x1d.kagent.api.v1.ConfigMapEntryB\b\xbaH\x05\x92\x01\x02\x10@R\x10configMapEntries\"W\n" +
 	"\x18CreateToolServerResponse\x12;\n" +
 	"\bresource\x18\x01 \x01(\v2\x1f.kagent.api.v1.StructuredObjectR\bresource\"M\n" +
 	"\x17DeleteToolServerRequest\x122\n" +
@@ -1108,7 +1184,7 @@ func file_kagent_api_v1_tools_proto_rawDescGZIP() []byte {
 	return file_kagent_api_v1_tools_proto_rawDescData
 }
 
-var file_kagent_api_v1_tools_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
+var file_kagent_api_v1_tools_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_kagent_api_v1_tools_proto_goTypes = []any{
 	(*ListToolsRequest)(nil),            // 0: kagent.api.v1.ListToolsRequest
 	(*Tool)(nil),                        // 1: kagent.api.v1.Tool
@@ -1117,65 +1193,67 @@ var file_kagent_api_v1_tools_proto_goTypes = []any{
 	(*DiscoveredTool)(nil),              // 4: kagent.api.v1.DiscoveredTool
 	(*ToolServer)(nil),                  // 5: kagent.api.v1.ToolServer
 	(*ListToolServersResponse)(nil),     // 6: kagent.api.v1.ListToolServersResponse
-	(*CreateToolServerRequest)(nil),     // 7: kagent.api.v1.CreateToolServerRequest
-	(*CreateToolServerResponse)(nil),    // 8: kagent.api.v1.CreateToolServerResponse
-	(*DeleteToolServerRequest)(nil),     // 9: kagent.api.v1.DeleteToolServerRequest
-	(*DeleteToolServerResponse)(nil),    // 10: kagent.api.v1.DeleteToolServerResponse
-	(*ListToolServerTypesRequest)(nil),  // 11: kagent.api.v1.ListToolServerTypesRequest
-	(*ListToolServerTypesResponse)(nil), // 12: kagent.api.v1.ListToolServerTypesResponse
-	(*MCPServerReference)(nil),          // 13: kagent.api.v1.MCPServerReference
-	(*MCPAppTool)(nil),                  // 14: kagent.api.v1.MCPAppTool
-	(*ListMCPAppToolsRequest)(nil),      // 15: kagent.api.v1.ListMCPAppToolsRequest
-	(*ListMCPAppToolsResponse)(nil),     // 16: kagent.api.v1.ListMCPAppToolsResponse
-	(*CallMCPAppToolRequest)(nil),       // 17: kagent.api.v1.CallMCPAppToolRequest
-	(*CallMCPAppToolResponse)(nil),      // 18: kagent.api.v1.CallMCPAppToolResponse
-	(*ReadMCPAppResourceRequest)(nil),   // 19: kagent.api.v1.ReadMCPAppResourceRequest
-	(*ReadMCPAppResourceResponse)(nil),  // 20: kagent.api.v1.ReadMCPAppResourceResponse
-	(*StructuredObject)(nil),            // 21: kagent.api.v1.StructuredObject
-	(*ResourceReference)(nil),           // 22: kagent.api.v1.ResourceReference
-	(*SecretMaterial)(nil),              // 23: kagent.api.v1.SecretMaterial
+	(*ConfigMapEntry)(nil),              // 7: kagent.api.v1.ConfigMapEntry
+	(*CreateToolServerRequest)(nil),     // 8: kagent.api.v1.CreateToolServerRequest
+	(*CreateToolServerResponse)(nil),    // 9: kagent.api.v1.CreateToolServerResponse
+	(*DeleteToolServerRequest)(nil),     // 10: kagent.api.v1.DeleteToolServerRequest
+	(*DeleteToolServerResponse)(nil),    // 11: kagent.api.v1.DeleteToolServerResponse
+	(*ListToolServerTypesRequest)(nil),  // 12: kagent.api.v1.ListToolServerTypesRequest
+	(*ListToolServerTypesResponse)(nil), // 13: kagent.api.v1.ListToolServerTypesResponse
+	(*MCPServerReference)(nil),          // 14: kagent.api.v1.MCPServerReference
+	(*MCPAppTool)(nil),                  // 15: kagent.api.v1.MCPAppTool
+	(*ListMCPAppToolsRequest)(nil),      // 16: kagent.api.v1.ListMCPAppToolsRequest
+	(*ListMCPAppToolsResponse)(nil),     // 17: kagent.api.v1.ListMCPAppToolsResponse
+	(*CallMCPAppToolRequest)(nil),       // 18: kagent.api.v1.CallMCPAppToolRequest
+	(*CallMCPAppToolResponse)(nil),      // 19: kagent.api.v1.CallMCPAppToolResponse
+	(*ReadMCPAppResourceRequest)(nil),   // 20: kagent.api.v1.ReadMCPAppResourceRequest
+	(*ReadMCPAppResourceResponse)(nil),  // 21: kagent.api.v1.ReadMCPAppResourceResponse
+	(*StructuredObject)(nil),            // 22: kagent.api.v1.StructuredObject
+	(*ResourceReference)(nil),           // 23: kagent.api.v1.ResourceReference
+	(*SecretMaterial)(nil),              // 24: kagent.api.v1.SecretMaterial
 }
 var file_kagent_api_v1_tools_proto_depIdxs = []int32{
-	21, // 0: kagent.api.v1.Tool.resource:type_name -> kagent.api.v1.StructuredObject
+	22, // 0: kagent.api.v1.Tool.resource:type_name -> kagent.api.v1.StructuredObject
 	1,  // 1: kagent.api.v1.ListToolsResponse.tools:type_name -> kagent.api.v1.Tool
 	4,  // 2: kagent.api.v1.ToolServer.discovered_tools:type_name -> kagent.api.v1.DiscoveredTool
 	5,  // 3: kagent.api.v1.ListToolServersResponse.tool_servers:type_name -> kagent.api.v1.ToolServer
-	22, // 4: kagent.api.v1.CreateToolServerRequest.ref:type_name -> kagent.api.v1.ResourceReference
-	21, // 5: kagent.api.v1.CreateToolServerRequest.resource:type_name -> kagent.api.v1.StructuredObject
-	23, // 6: kagent.api.v1.CreateToolServerRequest.secrets:type_name -> kagent.api.v1.SecretMaterial
-	21, // 7: kagent.api.v1.CreateToolServerResponse.resource:type_name -> kagent.api.v1.StructuredObject
-	22, // 8: kagent.api.v1.DeleteToolServerRequest.ref:type_name -> kagent.api.v1.ResourceReference
-	22, // 9: kagent.api.v1.MCPServerReference.ref:type_name -> kagent.api.v1.ResourceReference
-	21, // 10: kagent.api.v1.MCPAppTool.input_schema:type_name -> kagent.api.v1.StructuredObject
-	21, // 11: kagent.api.v1.MCPAppTool.meta:type_name -> kagent.api.v1.StructuredObject
-	13, // 12: kagent.api.v1.ListMCPAppToolsRequest.server:type_name -> kagent.api.v1.MCPServerReference
-	14, // 13: kagent.api.v1.ListMCPAppToolsResponse.tools:type_name -> kagent.api.v1.MCPAppTool
-	13, // 14: kagent.api.v1.CallMCPAppToolRequest.server:type_name -> kagent.api.v1.MCPServerReference
-	21, // 15: kagent.api.v1.CallMCPAppToolRequest.arguments:type_name -> kagent.api.v1.StructuredObject
-	21, // 16: kagent.api.v1.CallMCPAppToolResponse.result:type_name -> kagent.api.v1.StructuredObject
-	13, // 17: kagent.api.v1.ReadMCPAppResourceRequest.server:type_name -> kagent.api.v1.MCPServerReference
-	21, // 18: kagent.api.v1.ReadMCPAppResourceResponse.result:type_name -> kagent.api.v1.StructuredObject
-	0,  // 19: kagent.api.v1.ToolService.ListTools:input_type -> kagent.api.v1.ListToolsRequest
-	3,  // 20: kagent.api.v1.ToolService.ListToolServers:input_type -> kagent.api.v1.ListToolServersRequest
-	7,  // 21: kagent.api.v1.ToolService.CreateToolServer:input_type -> kagent.api.v1.CreateToolServerRequest
-	9,  // 22: kagent.api.v1.ToolService.DeleteToolServer:input_type -> kagent.api.v1.DeleteToolServerRequest
-	11, // 23: kagent.api.v1.ToolService.ListToolServerTypes:input_type -> kagent.api.v1.ListToolServerTypesRequest
-	15, // 24: kagent.api.v1.ToolService.ListMCPAppTools:input_type -> kagent.api.v1.ListMCPAppToolsRequest
-	17, // 25: kagent.api.v1.ToolService.CallMCPAppTool:input_type -> kagent.api.v1.CallMCPAppToolRequest
-	19, // 26: kagent.api.v1.ToolService.ReadMCPAppResource:input_type -> kagent.api.v1.ReadMCPAppResourceRequest
-	2,  // 27: kagent.api.v1.ToolService.ListTools:output_type -> kagent.api.v1.ListToolsResponse
-	6,  // 28: kagent.api.v1.ToolService.ListToolServers:output_type -> kagent.api.v1.ListToolServersResponse
-	8,  // 29: kagent.api.v1.ToolService.CreateToolServer:output_type -> kagent.api.v1.CreateToolServerResponse
-	10, // 30: kagent.api.v1.ToolService.DeleteToolServer:output_type -> kagent.api.v1.DeleteToolServerResponse
-	12, // 31: kagent.api.v1.ToolService.ListToolServerTypes:output_type -> kagent.api.v1.ListToolServerTypesResponse
-	16, // 32: kagent.api.v1.ToolService.ListMCPAppTools:output_type -> kagent.api.v1.ListMCPAppToolsResponse
-	18, // 33: kagent.api.v1.ToolService.CallMCPAppTool:output_type -> kagent.api.v1.CallMCPAppToolResponse
-	20, // 34: kagent.api.v1.ToolService.ReadMCPAppResource:output_type -> kagent.api.v1.ReadMCPAppResourceResponse
-	27, // [27:35] is the sub-list for method output_type
-	19, // [19:27] is the sub-list for method input_type
-	19, // [19:19] is the sub-list for extension type_name
-	19, // [19:19] is the sub-list for extension extendee
-	0,  // [0:19] is the sub-list for field type_name
+	23, // 4: kagent.api.v1.CreateToolServerRequest.ref:type_name -> kagent.api.v1.ResourceReference
+	22, // 5: kagent.api.v1.CreateToolServerRequest.resource:type_name -> kagent.api.v1.StructuredObject
+	24, // 6: kagent.api.v1.CreateToolServerRequest.secrets:type_name -> kagent.api.v1.SecretMaterial
+	7,  // 7: kagent.api.v1.CreateToolServerRequest.config_map_entries:type_name -> kagent.api.v1.ConfigMapEntry
+	22, // 8: kagent.api.v1.CreateToolServerResponse.resource:type_name -> kagent.api.v1.StructuredObject
+	23, // 9: kagent.api.v1.DeleteToolServerRequest.ref:type_name -> kagent.api.v1.ResourceReference
+	23, // 10: kagent.api.v1.MCPServerReference.ref:type_name -> kagent.api.v1.ResourceReference
+	22, // 11: kagent.api.v1.MCPAppTool.input_schema:type_name -> kagent.api.v1.StructuredObject
+	22, // 12: kagent.api.v1.MCPAppTool.meta:type_name -> kagent.api.v1.StructuredObject
+	14, // 13: kagent.api.v1.ListMCPAppToolsRequest.server:type_name -> kagent.api.v1.MCPServerReference
+	15, // 14: kagent.api.v1.ListMCPAppToolsResponse.tools:type_name -> kagent.api.v1.MCPAppTool
+	14, // 15: kagent.api.v1.CallMCPAppToolRequest.server:type_name -> kagent.api.v1.MCPServerReference
+	22, // 16: kagent.api.v1.CallMCPAppToolRequest.arguments:type_name -> kagent.api.v1.StructuredObject
+	22, // 17: kagent.api.v1.CallMCPAppToolResponse.result:type_name -> kagent.api.v1.StructuredObject
+	14, // 18: kagent.api.v1.ReadMCPAppResourceRequest.server:type_name -> kagent.api.v1.MCPServerReference
+	22, // 19: kagent.api.v1.ReadMCPAppResourceResponse.result:type_name -> kagent.api.v1.StructuredObject
+	0,  // 20: kagent.api.v1.ToolService.ListTools:input_type -> kagent.api.v1.ListToolsRequest
+	3,  // 21: kagent.api.v1.ToolService.ListToolServers:input_type -> kagent.api.v1.ListToolServersRequest
+	8,  // 22: kagent.api.v1.ToolService.CreateToolServer:input_type -> kagent.api.v1.CreateToolServerRequest
+	10, // 23: kagent.api.v1.ToolService.DeleteToolServer:input_type -> kagent.api.v1.DeleteToolServerRequest
+	12, // 24: kagent.api.v1.ToolService.ListToolServerTypes:input_type -> kagent.api.v1.ListToolServerTypesRequest
+	16, // 25: kagent.api.v1.ToolService.ListMCPAppTools:input_type -> kagent.api.v1.ListMCPAppToolsRequest
+	18, // 26: kagent.api.v1.ToolService.CallMCPAppTool:input_type -> kagent.api.v1.CallMCPAppToolRequest
+	20, // 27: kagent.api.v1.ToolService.ReadMCPAppResource:input_type -> kagent.api.v1.ReadMCPAppResourceRequest
+	2,  // 28: kagent.api.v1.ToolService.ListTools:output_type -> kagent.api.v1.ListToolsResponse
+	6,  // 29: kagent.api.v1.ToolService.ListToolServers:output_type -> kagent.api.v1.ListToolServersResponse
+	9,  // 30: kagent.api.v1.ToolService.CreateToolServer:output_type -> kagent.api.v1.CreateToolServerResponse
+	11, // 31: kagent.api.v1.ToolService.DeleteToolServer:output_type -> kagent.api.v1.DeleteToolServerResponse
+	13, // 32: kagent.api.v1.ToolService.ListToolServerTypes:output_type -> kagent.api.v1.ListToolServerTypesResponse
+	17, // 33: kagent.api.v1.ToolService.ListMCPAppTools:output_type -> kagent.api.v1.ListMCPAppToolsResponse
+	19, // 34: kagent.api.v1.ToolService.CallMCPAppTool:output_type -> kagent.api.v1.CallMCPAppToolResponse
+	21, // 35: kagent.api.v1.ToolService.ReadMCPAppResource:output_type -> kagent.api.v1.ReadMCPAppResourceResponse
+	28, // [28:36] is the sub-list for method output_type
+	20, // [20:28] is the sub-list for method input_type
+	20, // [20:20] is the sub-list for extension type_name
+	20, // [20:20] is the sub-list for extension extendee
+	0,  // [0:20] is the sub-list for field type_name
 }
 
 func init() { file_kagent_api_v1_tools_proto_init() }
@@ -1191,7 +1269,7 @@ func file_kagent_api_v1_tools_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_kagent_api_v1_tools_proto_rawDesc), len(file_kagent_api_v1_tools_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   21,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

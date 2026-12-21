@@ -4,6 +4,7 @@
 
 import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import { file_buf_validate_validate } from "../../../buf/validate/validate_pb";
 import type { ResourceReference, StructuredObject } from "./common_pb";
 import { file_kagent_api_v1_common } from "./common_pb";
 import type { SecretMaterial } from "./models_pb";
@@ -14,7 +15,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file kagent/api/v1/tools.proto.
  */
 export const file_kagent_api_v1_tools: GenFile = /*@__PURE__*/
-  fileDesc("ChlrYWdlbnQvYXBpL3YxL3Rvb2xzLnByb3RvEg1rYWdlbnQuYXBpLnYxIhIKEExpc3RUb29sc1JlcXVlc3QiOQoEVG9vbBIxCghyZXNvdXJjZRgBIAEoCzIfLmthZ2VudC5hcGkudjEuU3RydWN0dXJlZE9iamVjdCI3ChFMaXN0VG9vbHNSZXNwb25zZRIiCgV0b29scxgBIAMoCzITLmthZ2VudC5hcGkudjEuVG9vbCIYChZMaXN0VG9vbFNlcnZlcnNSZXF1ZXN0IjMKDkRpc2NvdmVyZWRUb29sEgwKBG5hbWUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkiZgoKVG9vbFNlcnZlchILCgNyZWYYASABKAkSEgoKZ3JvdXBfa2luZBgCIAEoCRI3ChBkaXNjb3ZlcmVkX3Rvb2xzGAMgAygLMh0ua2FnZW50LmFwaS52MS5EaXNjb3ZlcmVkVG9vbCJKChdMaXN0VG9vbFNlcnZlcnNSZXNwb25zZRIvCgx0b29sX3NlcnZlcnMYASADKAsyGS5rYWdlbnQuYXBpLnYxLlRvb2xTZXJ2ZXIiuQEKF0NyZWF0ZVRvb2xTZXJ2ZXJSZXF1ZXN0EgwKBHR5cGUYASABKAkSLQoDcmVmGAIgASgLMiAua2FnZW50LmFwaS52MS5SZXNvdXJjZVJlZmVyZW5jZRIxCghyZXNvdXJjZRgDIAEoCzIfLmthZ2VudC5hcGkudjEuU3RydWN0dXJlZE9iamVjdBIuCgdzZWNyZXRzGAQgAygLMh0ua2FnZW50LmFwaS52MS5TZWNyZXRNYXRlcmlhbCJNChhDcmVhdGVUb29sU2VydmVyUmVzcG9uc2USMQoIcmVzb3VyY2UYASABKAsyHy5rYWdlbnQuYXBpLnYxLlN0cnVjdHVyZWRPYmplY3QiSAoXRGVsZXRlVG9vbFNlcnZlclJlcXVlc3QSLQoDcmVmGAEgASgLMiAua2FnZW50LmFwaS52MS5SZXNvdXJjZVJlZmVyZW5jZSIaChhEZWxldGVUb29sU2VydmVyUmVzcG9uc2UiHAoaTGlzdFRvb2xTZXJ2ZXJUeXBlc1JlcXVlc3QiLAobTGlzdFRvb2xTZXJ2ZXJUeXBlc1Jlc3BvbnNlEg0KBXR5cGVzGAEgAygJIlcKEk1DUFNlcnZlclJlZmVyZW5jZRItCgNyZWYYASABKAsyIC5rYWdlbnQuYXBpLnYxLlJlc291cmNlUmVmZXJlbmNlEhIKCmdyb3VwX2tpbmQYAiABKAkirgEKCk1DUEFwcFRvb2wSDAoEbmFtZRgBIAEoCRITCgtkZXNjcmlwdGlvbhgCIAEoCRI1CgxpbnB1dF9zY2hlbWEYAyABKAsyHy5rYWdlbnQuYXBpLnYxLlN0cnVjdHVyZWRPYmplY3QSFwoPdWlfcmVzb3VyY2VfdXJpGAQgASgJEi0KBG1ldGEYBSABKAsyHy5rYWdlbnQuYXBpLnYxLlN0cnVjdHVyZWRPYmplY3QiSwoWTGlzdE1DUEFwcFRvb2xzUmVxdWVzdBIxCgZzZXJ2ZXIYASABKAsyIS5rYWdlbnQuYXBpLnYxLk1DUFNlcnZlclJlZmVyZW5jZSJDChdMaXN0TUNQQXBwVG9vbHNSZXNwb25zZRIoCgV0b29scxgBIAMoCzIZLmthZ2VudC5hcGkudjEuTUNQQXBwVG9vbCKRAQoVQ2FsbE1DUEFwcFRvb2xSZXF1ZXN0EjEKBnNlcnZlchgBIAEoCzIhLmthZ2VudC5hcGkudjEuTUNQU2VydmVyUmVmZXJlbmNlEhEKCXRvb2xfbmFtZRgCIAEoCRIyCglhcmd1bWVudHMYAyABKAsyHy5rYWdlbnQuYXBpLnYxLlN0cnVjdHVyZWRPYmplY3QiSQoWQ2FsbE1DUEFwcFRvb2xSZXNwb25zZRIvCgZyZXN1bHQYASABKAsyHy5rYWdlbnQuYXBpLnYxLlN0cnVjdHVyZWRPYmplY3QiWwoZUmVhZE1DUEFwcFJlc291cmNlUmVxdWVzdBIxCgZzZXJ2ZXIYASABKAsyIS5rYWdlbnQuYXBpLnYxLk1DUFNlcnZlclJlZmVyZW5jZRILCgN1cmkYAiABKAkiTQoaUmVhZE1DUEFwcFJlc291cmNlUmVzcG9uc2USLwoGcmVzdWx0GAEgASgLMh8ua2FnZW50LmFwaS52MS5TdHJ1Y3R1cmVkT2JqZWN0MqMGCgtUb29sU2VydmljZRJOCglMaXN0VG9vbHMSHy5rYWdlbnQuYXBpLnYxLkxpc3RUb29sc1JlcXVlc3QaIC5rYWdlbnQuYXBpLnYxLkxpc3RUb29sc1Jlc3BvbnNlEmAKD0xpc3RUb29sU2VydmVycxIlLmthZ2VudC5hcGkudjEuTGlzdFRvb2xTZXJ2ZXJzUmVxdWVzdBomLmthZ2VudC5hcGkudjEuTGlzdFRvb2xTZXJ2ZXJzUmVzcG9uc2USYwoQQ3JlYXRlVG9vbFNlcnZlchImLmthZ2VudC5hcGkudjEuQ3JlYXRlVG9vbFNlcnZlclJlcXVlc3QaJy5rYWdlbnQuYXBpLnYxLkNyZWF0ZVRvb2xTZXJ2ZXJSZXNwb25zZRJjChBEZWxldGVUb29sU2VydmVyEiYua2FnZW50LmFwaS52MS5EZWxldGVUb29sU2VydmVyUmVxdWVzdBonLmthZ2VudC5hcGkudjEuRGVsZXRlVG9vbFNlcnZlclJlc3BvbnNlEmwKE0xpc3RUb29sU2VydmVyVHlwZXMSKS5rYWdlbnQuYXBpLnYxLkxpc3RUb29sU2VydmVyVHlwZXNSZXF1ZXN0Gioua2FnZW50LmFwaS52MS5MaXN0VG9vbFNlcnZlclR5cGVzUmVzcG9uc2USYAoPTGlzdE1DUEFwcFRvb2xzEiUua2FnZW50LmFwaS52MS5MaXN0TUNQQXBwVG9vbHNSZXF1ZXN0GiYua2FnZW50LmFwaS52MS5MaXN0TUNQQXBwVG9vbHNSZXNwb25zZRJdCg5DYWxsTUNQQXBwVG9vbBIkLmthZ2VudC5hcGkudjEuQ2FsbE1DUEFwcFRvb2xSZXF1ZXN0GiUua2FnZW50LmFwaS52MS5DYWxsTUNQQXBwVG9vbFJlc3BvbnNlEmkKElJlYWRNQ1BBcHBSZXNvdXJjZRIoLmthZ2VudC5hcGkudjEuUmVhZE1DUEFwcFJlc291cmNlUmVxdWVzdBopLmthZ2VudC5hcGkudjEuUmVhZE1DUEFwcFJlc291cmNlUmVzcG9uc2VCPVo7Z2l0aHViLmNvbS9rYWdlbnQtZGV2L2thZ2VudC9nby9hcGkvZ2VuL2thZ2VudC9hcGkvdjE7YXBpdjFiBnByb3RvMw", [file_kagent_api_v1_common, file_kagent_api_v1_models]);
+  fileDesc("ChlrYWdlbnQvYXBpL3YxL3Rvb2xzLnByb3RvEg1rYWdlbnQuYXBpLnYxIhIKEExpc3RUb29sc1JlcXVlc3QiOQoEVG9vbBIxCghyZXNvdXJjZRgBIAEoCzIfLmthZ2VudC5hcGkudjEuU3RydWN0dXJlZE9iamVjdCI3ChFMaXN0VG9vbHNSZXNwb25zZRIiCgV0b29scxgBIAMoCzITLmthZ2VudC5hcGkudjEuVG9vbCIYChZMaXN0VG9vbFNlcnZlcnNSZXF1ZXN0IjMKDkRpc2NvdmVyZWRUb29sEgwKBG5hbWUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkiZgoKVG9vbFNlcnZlchILCgNyZWYYASABKAkSEgoKZ3JvdXBfa2luZBgCIAEoCRI3ChBkaXNjb3ZlcmVkX3Rvb2xzGAMgAygLMh0ua2FnZW50LmFwaS52MS5EaXNjb3ZlcmVkVG9vbCJKChdMaXN0VG9vbFNlcnZlcnNSZXNwb25zZRIvCgx0b29sX3NlcnZlcnMYASADKAsyGS5rYWdlbnQuYXBpLnYxLlRvb2xTZXJ2ZXIigwIKDkNvbmZpZ01hcEVudHJ5ElkKBG5hbWUYASABKAlCS7pISHJGGP0BMkFeW2EtejAtOV0oWy1hLXowLTldKlthLXowLTldKT8oXC5bYS16MC05XShbLWEtejAtOV0qW2EtejAtOV0pPykqJBJ+CgNrZXkYAiABKAlCcbpIbroBUAoUY29uZmlnX21hcF9lbnRyeS5rZXkSIGtleSBtdXN0IG5vdCBzdGFydCB3aXRoIHR3byBkb3RzGhYhdGhpcy5zdGFydHNXaXRoKCcuLicpchkY/QEyEV5bLS5fYS16QS1aMC05XSskWgEuEhYKBXZhbHVlGAMgASgJQge6SARyAhABIv4BChdDcmVhdGVUb29sU2VydmVyUmVxdWVzdBIMCgR0eXBlGAEgASgJEi0KA3JlZhgCIAEoCzIgLmthZ2VudC5hcGkudjEuUmVzb3VyY2VSZWZlcmVuY2USMQoIcmVzb3VyY2UYAyABKAsyHy5rYWdlbnQuYXBpLnYxLlN0cnVjdHVyZWRPYmplY3QSLgoHc2VjcmV0cxgEIAMoCzIdLmthZ2VudC5hcGkudjEuU2VjcmV0TWF0ZXJpYWwSQwoSY29uZmlnX21hcF9lbnRyaWVzGAUgAygLMh0ua2FnZW50LmFwaS52MS5Db25maWdNYXBFbnRyeUIIukgFkgECEEAiTQoYQ3JlYXRlVG9vbFNlcnZlclJlc3BvbnNlEjEKCHJlc291cmNlGAEgASgLMh8ua2FnZW50LmFwaS52MS5TdHJ1Y3R1cmVkT2JqZWN0IkgKF0RlbGV0ZVRvb2xTZXJ2ZXJSZXF1ZXN0Ei0KA3JlZhgBIAEoCzIgLmthZ2VudC5hcGkudjEuUmVzb3VyY2VSZWZlcmVuY2UiGgoYRGVsZXRlVG9vbFNlcnZlclJlc3BvbnNlIhwKGkxpc3RUb29sU2VydmVyVHlwZXNSZXF1ZXN0IiwKG0xpc3RUb29sU2VydmVyVHlwZXNSZXNwb25zZRINCgV0eXBlcxgBIAMoCSJXChJNQ1BTZXJ2ZXJSZWZlcmVuY2USLQoDcmVmGAEgASgLMiAua2FnZW50LmFwaS52MS5SZXNvdXJjZVJlZmVyZW5jZRISCgpncm91cF9raW5kGAIgASgJIq4BCgpNQ1BBcHBUb29sEgwKBG5hbWUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSNQoMaW5wdXRfc2NoZW1hGAMgASgLMh8ua2FnZW50LmFwaS52MS5TdHJ1Y3R1cmVkT2JqZWN0EhcKD3VpX3Jlc291cmNlX3VyaRgEIAEoCRItCgRtZXRhGAUgASgLMh8ua2FnZW50LmFwaS52MS5TdHJ1Y3R1cmVkT2JqZWN0IksKFkxpc3RNQ1BBcHBUb29sc1JlcXVlc3QSMQoGc2VydmVyGAEgASgLMiEua2FnZW50LmFwaS52MS5NQ1BTZXJ2ZXJSZWZlcmVuY2UiQwoXTGlzdE1DUEFwcFRvb2xzUmVzcG9uc2USKAoFdG9vbHMYASADKAsyGS5rYWdlbnQuYXBpLnYxLk1DUEFwcFRvb2wikQEKFUNhbGxNQ1BBcHBUb29sUmVxdWVzdBIxCgZzZXJ2ZXIYASABKAsyIS5rYWdlbnQuYXBpLnYxLk1DUFNlcnZlclJlZmVyZW5jZRIRCgl0b29sX25hbWUYAiABKAkSMgoJYXJndW1lbnRzGAMgASgLMh8ua2FnZW50LmFwaS52MS5TdHJ1Y3R1cmVkT2JqZWN0IkkKFkNhbGxNQ1BBcHBUb29sUmVzcG9uc2USLwoGcmVzdWx0GAEgASgLMh8ua2FnZW50LmFwaS52MS5TdHJ1Y3R1cmVkT2JqZWN0IlsKGVJlYWRNQ1BBcHBSZXNvdXJjZVJlcXVlc3QSMQoGc2VydmVyGAEgASgLMiEua2FnZW50LmFwaS52MS5NQ1BTZXJ2ZXJSZWZlcmVuY2USCwoDdXJpGAIgASgJIk0KGlJlYWRNQ1BBcHBSZXNvdXJjZVJlc3BvbnNlEi8KBnJlc3VsdBgBIAEoCzIfLmthZ2VudC5hcGkudjEuU3RydWN0dXJlZE9iamVjdDKjBgoLVG9vbFNlcnZpY2USTgoJTGlzdFRvb2xzEh8ua2FnZW50LmFwaS52MS5MaXN0VG9vbHNSZXF1ZXN0GiAua2FnZW50LmFwaS52MS5MaXN0VG9vbHNSZXNwb25zZRJgCg9MaXN0VG9vbFNlcnZlcnMSJS5rYWdlbnQuYXBpLnYxLkxpc3RUb29sU2VydmVyc1JlcXVlc3QaJi5rYWdlbnQuYXBpLnYxLkxpc3RUb29sU2VydmVyc1Jlc3BvbnNlEmMKEENyZWF0ZVRvb2xTZXJ2ZXISJi5rYWdlbnQuYXBpLnYxLkNyZWF0ZVRvb2xTZXJ2ZXJSZXF1ZXN0Gicua2FnZW50LmFwaS52MS5DcmVhdGVUb29sU2VydmVyUmVzcG9uc2USYwoQRGVsZXRlVG9vbFNlcnZlchImLmthZ2VudC5hcGkudjEuRGVsZXRlVG9vbFNlcnZlclJlcXVlc3QaJy5rYWdlbnQuYXBpLnYxLkRlbGV0ZVRvb2xTZXJ2ZXJSZXNwb25zZRJsChNMaXN0VG9vbFNlcnZlclR5cGVzEikua2FnZW50LmFwaS52MS5MaXN0VG9vbFNlcnZlclR5cGVzUmVxdWVzdBoqLmthZ2VudC5hcGkudjEuTGlzdFRvb2xTZXJ2ZXJUeXBlc1Jlc3BvbnNlEmAKD0xpc3RNQ1BBcHBUb29scxIlLmthZ2VudC5hcGkudjEuTGlzdE1DUEFwcFRvb2xzUmVxdWVzdBomLmthZ2VudC5hcGkudjEuTGlzdE1DUEFwcFRvb2xzUmVzcG9uc2USXQoOQ2FsbE1DUEFwcFRvb2wSJC5rYWdlbnQuYXBpLnYxLkNhbGxNQ1BBcHBUb29sUmVxdWVzdBolLmthZ2VudC5hcGkudjEuQ2FsbE1DUEFwcFRvb2xSZXNwb25zZRJpChJSZWFkTUNQQXBwUmVzb3VyY2USKC5rYWdlbnQuYXBpLnYxLlJlYWRNQ1BBcHBSZXNvdXJjZVJlcXVlc3QaKS5rYWdlbnQuYXBpLnYxLlJlYWRNQ1BBcHBSZXNvdXJjZVJlc3BvbnNlQj1aO2dpdGh1Yi5jb20va2FnZW50LWRldi9rYWdlbnQvZ28vYXBpL2dlbi9rYWdlbnQvYXBpL3YxO2FwaXYxYgZwcm90bzM", [file_buf_validate_validate, file_kagent_api_v1_common, file_kagent_api_v1_models]);
 
 /**
  * @generated from message kagent.api.v1.ListToolsRequest
@@ -143,6 +144,35 @@ export const ListToolServersResponseSchema: GenMessage<ListToolServersResponse> 
   messageDesc(file_kagent_api_v1_tools, 6);
 
 /**
+ * ConfigMapEntry supplies one key in a ConfigMap owned by the new tool server.
+ *
+ * @generated from message kagent.api.v1.ConfigMapEntry
+ */
+export type ConfigMapEntry = Message<"kagent.api.v1.ConfigMapEntry"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string key = 2;
+   */
+  key: string;
+
+  /**
+   * @generated from field: string value = 3;
+   */
+  value: string;
+};
+
+/**
+ * Describes the message kagent.api.v1.ConfigMapEntry.
+ * Use `create(ConfigMapEntrySchema)` to create a new message.
+ */
+export const ConfigMapEntrySchema: GenMessage<ConfigMapEntry> = /*@__PURE__*/
+  messageDesc(file_kagent_api_v1_tools, 7);
+
+/**
  * @generated from message kagent.api.v1.CreateToolServerRequest
  */
 export type CreateToolServerRequest = Message<"kagent.api.v1.CreateToolServerRequest"> & {
@@ -165,6 +195,11 @@ export type CreateToolServerRequest = Message<"kagent.api.v1.CreateToolServerReq
    * @generated from field: repeated kagent.api.v1.SecretMaterial secrets = 4;
    */
   secrets: SecretMaterial[];
+
+  /**
+   * @generated from field: repeated kagent.api.v1.ConfigMapEntry config_map_entries = 5;
+   */
+  configMapEntries: ConfigMapEntry[];
 };
 
 /**
@@ -172,7 +207,7 @@ export type CreateToolServerRequest = Message<"kagent.api.v1.CreateToolServerReq
  * Use `create(CreateToolServerRequestSchema)` to create a new message.
  */
 export const CreateToolServerRequestSchema: GenMessage<CreateToolServerRequest> = /*@__PURE__*/
-  messageDesc(file_kagent_api_v1_tools, 7);
+  messageDesc(file_kagent_api_v1_tools, 8);
 
 /**
  * @generated from message kagent.api.v1.CreateToolServerResponse
@@ -189,7 +224,7 @@ export type CreateToolServerResponse = Message<"kagent.api.v1.CreateToolServerRe
  * Use `create(CreateToolServerResponseSchema)` to create a new message.
  */
 export const CreateToolServerResponseSchema: GenMessage<CreateToolServerResponse> = /*@__PURE__*/
-  messageDesc(file_kagent_api_v1_tools, 8);
+  messageDesc(file_kagent_api_v1_tools, 9);
 
 /**
  * @generated from message kagent.api.v1.DeleteToolServerRequest
@@ -206,7 +241,7 @@ export type DeleteToolServerRequest = Message<"kagent.api.v1.DeleteToolServerReq
  * Use `create(DeleteToolServerRequestSchema)` to create a new message.
  */
 export const DeleteToolServerRequestSchema: GenMessage<DeleteToolServerRequest> = /*@__PURE__*/
-  messageDesc(file_kagent_api_v1_tools, 9);
+  messageDesc(file_kagent_api_v1_tools, 10);
 
 /**
  * @generated from message kagent.api.v1.DeleteToolServerResponse
@@ -219,7 +254,7 @@ export type DeleteToolServerResponse = Message<"kagent.api.v1.DeleteToolServerRe
  * Use `create(DeleteToolServerResponseSchema)` to create a new message.
  */
 export const DeleteToolServerResponseSchema: GenMessage<DeleteToolServerResponse> = /*@__PURE__*/
-  messageDesc(file_kagent_api_v1_tools, 10);
+  messageDesc(file_kagent_api_v1_tools, 11);
 
 /**
  * @generated from message kagent.api.v1.ListToolServerTypesRequest
@@ -232,7 +267,7 @@ export type ListToolServerTypesRequest = Message<"kagent.api.v1.ListToolServerTy
  * Use `create(ListToolServerTypesRequestSchema)` to create a new message.
  */
 export const ListToolServerTypesRequestSchema: GenMessage<ListToolServerTypesRequest> = /*@__PURE__*/
-  messageDesc(file_kagent_api_v1_tools, 11);
+  messageDesc(file_kagent_api_v1_tools, 12);
 
 /**
  * @generated from message kagent.api.v1.ListToolServerTypesResponse
@@ -249,7 +284,7 @@ export type ListToolServerTypesResponse = Message<"kagent.api.v1.ListToolServerT
  * Use `create(ListToolServerTypesResponseSchema)` to create a new message.
  */
 export const ListToolServerTypesResponseSchema: GenMessage<ListToolServerTypesResponse> = /*@__PURE__*/
-  messageDesc(file_kagent_api_v1_tools, 12);
+  messageDesc(file_kagent_api_v1_tools, 13);
 
 /**
  * @generated from message kagent.api.v1.MCPServerReference
@@ -271,7 +306,7 @@ export type MCPServerReference = Message<"kagent.api.v1.MCPServerReference"> & {
  * Use `create(MCPServerReferenceSchema)` to create a new message.
  */
 export const MCPServerReferenceSchema: GenMessage<MCPServerReference> = /*@__PURE__*/
-  messageDesc(file_kagent_api_v1_tools, 13);
+  messageDesc(file_kagent_api_v1_tools, 14);
 
 /**
  * @generated from message kagent.api.v1.MCPAppTool
@@ -308,7 +343,7 @@ export type MCPAppTool = Message<"kagent.api.v1.MCPAppTool"> & {
  * Use `create(MCPAppToolSchema)` to create a new message.
  */
 export const MCPAppToolSchema: GenMessage<MCPAppTool> = /*@__PURE__*/
-  messageDesc(file_kagent_api_v1_tools, 14);
+  messageDesc(file_kagent_api_v1_tools, 15);
 
 /**
  * @generated from message kagent.api.v1.ListMCPAppToolsRequest
@@ -325,7 +360,7 @@ export type ListMCPAppToolsRequest = Message<"kagent.api.v1.ListMCPAppToolsReque
  * Use `create(ListMCPAppToolsRequestSchema)` to create a new message.
  */
 export const ListMCPAppToolsRequestSchema: GenMessage<ListMCPAppToolsRequest> = /*@__PURE__*/
-  messageDesc(file_kagent_api_v1_tools, 15);
+  messageDesc(file_kagent_api_v1_tools, 16);
 
 /**
  * @generated from message kagent.api.v1.ListMCPAppToolsResponse
@@ -342,7 +377,7 @@ export type ListMCPAppToolsResponse = Message<"kagent.api.v1.ListMCPAppToolsResp
  * Use `create(ListMCPAppToolsResponseSchema)` to create a new message.
  */
 export const ListMCPAppToolsResponseSchema: GenMessage<ListMCPAppToolsResponse> = /*@__PURE__*/
-  messageDesc(file_kagent_api_v1_tools, 16);
+  messageDesc(file_kagent_api_v1_tools, 17);
 
 /**
  * @generated from message kagent.api.v1.CallMCPAppToolRequest
@@ -369,7 +404,7 @@ export type CallMCPAppToolRequest = Message<"kagent.api.v1.CallMCPAppToolRequest
  * Use `create(CallMCPAppToolRequestSchema)` to create a new message.
  */
 export const CallMCPAppToolRequestSchema: GenMessage<CallMCPAppToolRequest> = /*@__PURE__*/
-  messageDesc(file_kagent_api_v1_tools, 17);
+  messageDesc(file_kagent_api_v1_tools, 18);
 
 /**
  * @generated from message kagent.api.v1.CallMCPAppToolResponse
@@ -386,7 +421,7 @@ export type CallMCPAppToolResponse = Message<"kagent.api.v1.CallMCPAppToolRespon
  * Use `create(CallMCPAppToolResponseSchema)` to create a new message.
  */
 export const CallMCPAppToolResponseSchema: GenMessage<CallMCPAppToolResponse> = /*@__PURE__*/
-  messageDesc(file_kagent_api_v1_tools, 18);
+  messageDesc(file_kagent_api_v1_tools, 19);
 
 /**
  * @generated from message kagent.api.v1.ReadMCPAppResourceRequest
@@ -408,7 +443,7 @@ export type ReadMCPAppResourceRequest = Message<"kagent.api.v1.ReadMCPAppResourc
  * Use `create(ReadMCPAppResourceRequestSchema)` to create a new message.
  */
 export const ReadMCPAppResourceRequestSchema: GenMessage<ReadMCPAppResourceRequest> = /*@__PURE__*/
-  messageDesc(file_kagent_api_v1_tools, 19);
+  messageDesc(file_kagent_api_v1_tools, 20);
 
 /**
  * @generated from message kagent.api.v1.ReadMCPAppResourceResponse
@@ -425,7 +460,7 @@ export type ReadMCPAppResourceResponse = Message<"kagent.api.v1.ReadMCPAppResour
  * Use `create(ReadMCPAppResourceResponseSchema)` to create a new message.
  */
 export const ReadMCPAppResourceResponseSchema: GenMessage<ReadMCPAppResourceResponse> = /*@__PURE__*/
-  messageDesc(file_kagent_api_v1_tools, 20);
+  messageDesc(file_kagent_api_v1_tools, 21);
 
 /**
  * @generated from service kagent.api.v1.ToolService

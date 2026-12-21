@@ -1,11 +1,11 @@
 /**
  * Turning the MCP server form's fields into the request the API takes.
  *
- * Kept apart from the form component so header parsing and protocol-specific
+ * Kept apart from the form component so header sources and protocol-specific
  * timeout rules can be reasoned about and unit-tested without a DOM.
  */
 
-import type { ToolServerCreateRequest, ValueRef } from "@/api";
+import type { ToolServerCreateRequest } from "@/api";
 import {
   DEFAULT_NAMESPACE,
   RESOURCE_NAME_HINT,
@@ -13,6 +13,7 @@ import {
   isValidResourceName,
   slugifyResourceName,
 } from "@/components/common/resourceName";
+import { toHeaderRequest, validateMcpHeaders, type McpHeaderField, type McpHeaders } from "./mcpHeaders";
 
 /** The scheme the stored (scheme-less) URL is served under, per the TLS toggle. */
 export const schemeFor = (tlsEnabled: boolean): string =>
@@ -50,7 +51,7 @@ export interface McpServerFormValues {
   // Selects HTTPS or plaintext HTTP for the scheme-less URL.
   tlsEnabled: boolean;
   streamableHttp: boolean;
-  headersJson: string;
+  headers: McpHeaders;
   timeout: string;
   sseReadTimeout: string;
   terminateOnClose: boolean;
@@ -64,7 +65,7 @@ export function emptyMcpServerForm(): McpServerFormValues {
     tlsEnabled: false,
     // Matches the CRD's own default, and the only protocol Codex accepts.
     streamableHttp: true,
-    headersJson: "",
+    headers: { rows: [], secrets: [] },
     timeout: "5s",
     sseReadTimeout: "300s",
     terminateOnClose: true,
@@ -73,7 +74,7 @@ export function emptyMcpServerForm(): McpServerFormValues {
 
 /** A field-level complaint, addressed to the input that caused it. */
 export interface ValidationIssue {
-  field: keyof McpServerFormValues;
+  field: keyof McpServerFormValues | McpHeaderField;
   message: string;
 }
 
@@ -110,32 +111,7 @@ export function validateMcpServerForm(
       message: "Enter a valid host and path, for example api.example.com/mcp.",
     });
   }
-  if (values.headersJson.trim() && parseHeaders(values.headersJson) === undefined) {
-    issues.push({
-      field: "headersJson",
-      message: "Headers must be a JSON object, for example {\"X-Environment\": \"development\"}.",
-    });
-  }
-
-  return issues;
-}
-
-/** Parses the headers box into `ValueRef`s, or `undefined` if it isn't valid. */
-export function parseHeaders(json: string): ValueRef[] | undefined {
-  const text = json.trim();
-  if (!text) return [];
-  try {
-    const parsed: unknown = JSON.parse(text);
-    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-      return undefined;
-    }
-    return Object.entries(parsed as Record<string, unknown>).map(([name, value]) => ({
-      name,
-      value: String(value),
-    }));
-  } catch {
-    return undefined;
-  }
+  return issues.concat(validateMcpHeaders(values.headers));
 }
 
 /** Maps validated form values onto the API's create request. */
@@ -144,6 +120,7 @@ export function toCreateRequest(
 ): ToolServerCreateRequest {
   const name = values.name.trim();
   const namespace = values.namespace.trim() || DEFAULT_NAMESPACE;
+  const { headersFrom, secrets, configMapEntries } = toHeaderRequest(values.headers);
 
   // The scheme comes from the TLS toggle, not the field, so it is added back
   // here onto the scheme-less host the form holds.
@@ -151,13 +128,15 @@ export function toCreateRequest(
 
   return {
     type: "RemoteMCPServer",
+    ...(secrets.length > 0 ? { secrets } : {}),
+    ...(configMapEntries.length > 0 ? { configMapEntries } : {}),
     remoteMCPServer: {
       metadata: { name, namespace },
       spec: {
         description: "",
         protocol: values.streamableHttp ? "STREAMABLE_HTTP" : "SSE",
         url,
-        headersFrom: parseHeaders(values.headersJson) ?? [],
+        headersFrom,
         timeout: values.timeout.trim() || undefined,
         // Only meaningful for SSE; sending it for streamable HTTP would
         // describe a timeout that never applies.

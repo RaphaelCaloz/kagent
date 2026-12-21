@@ -387,6 +387,7 @@ const toolServers: Pick<
           // checks it against (`decodeCreateToolServerResource`).
           resource: wrap(payload.type, server, KAGENT_API_VERSION),
           secrets: payload.secrets ?? [],
+          configMapEntries: payload.configMapEntries ?? [],
         },
         call("mcpServers.create", options),
       ),
